@@ -1,0 +1,67 @@
+server:
+  port: 8081  # ← Docker ports: "8081:8081" no docker-compose.yml
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: music-api
+  
+  security:
+    user:
+      name: admin
+      password: admin  # Senha simples para testes (mude em prod)
+
+  datasource:
+    url: jdbc:postgresql://postgresdb:5432/musicdb  # Nome do serviço Docker
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher  # Para compatibilidade Swagger/FCC patterns
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,loggers,configprops
+  endpoint:
+    health:
+      show-details: always
+    probes:
+      enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Logging DEBUG para debug (controller, Flyway, security)
+logging:
+  level:
+    com.musicapi: DEBUG
+    org.springframework.web: DEBUG
+    org.flywaydb: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.boot.actuate: DEBUG
+    root: INFO
