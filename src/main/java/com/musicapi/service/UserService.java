@@ -23,9 +23,9 @@ public class UserService {
     public PageDTO<UserDTO> findAll(String username, int page, int size, String sortBy, String sortDir) {
         Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
-        Page<User> pageResult = (username != null && !username.isBlank()) ?
-            userRepository.findByUsernameContainingIgnoreCase(username, pageable) :
-            userRepository.findAll(pageable);
+        Page<User> pageResult = (username != null && !username.isBlank())
+                ? userRepository.findByUsernameContainingIgnoreCase(username, pageable)
+                : userRepository.findAll(pageable);
 
         PageDTO<UserDTO> result = new PageDTO<>();
         result.setContent(pageResult.getContent().stream().map(this::toDTO).collect(Collectors.toList()));
